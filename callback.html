@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Authorization Complete — Hermes Banking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; max-width: 700px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #333; background: #f5f7fa; }
+    .card { background: white; border-radius: 12px; padding: 40px; box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
+    h1 { color: #111; margin-bottom: 16px; font-size: 1.5rem; }
+    .success { color: #16a34a; font-size: 1.1rem; margin-bottom: 24px; }
+    .code-box { background: #f0fdf4; border: 2px solid #16a34a; border-radius: 8px; padding: 16px; margin: 16px 0 24px; word-break: break-all; font-family: 'SF Mono', Monaco, monospace; font-size: 0.9rem; color: #166534; }
+    .instructions { color: #555; margin-bottom: 8px; }
+    button { background: #2563eb; color: white; border: none; padding: 10px 24px; border-radius: 6px; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .copied { color: #16a34a; font-size: 0.9rem; margin-left: 8px; display: none; }
+    .error-box { background: #fef2f2; border: 2px solid #dc2626; border-radius: 8px; padding: 16px; margin: 16px 0; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hermes Banking — Authorization</h1>
+    <div id="success">
+      <p class="success">✅ Bank authorization successful!</p>
+      <p class="instructions">Copy the authorization code below and paste it into the Hermes terminal:</p>
+      <div class="code-box" id="auth-code">Loading...</div>
+      <button onclick="copyCode()">📋 Copy Code</button>
+      <span class="copied" id="copied-msg">Copied!</span>
+    </div>
+    <div id="error" style="display:none">
+      <div class="error-box" id="error-msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('code');
+    const error = params.get('error');
+    const errorDesc = params.get('error_description');
+
+    if (code) {
+      document.getElementById('auth-code').textContent = code;
+    } else if (error) {
+      document.getElementById('success').style.display = 'none';
+      document.getElementById('error').style.display = 'block';
+      document.getElementById('error-msg').textContent = 'Error: ' + error + (errorDesc ? ' — ' + errorDesc : '');
+    } else {
+      document.getElementById('auth-code').textContent = 'No authorization code found in URL. Check the URL parameters.';
+    }
+
+    function copyCode() {
+      const code = document.getElementById('auth-code').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        document.getElementById('copied-msg').style.display = 'inline';
+        setTimeout(() => { document.getElementById('copied-msg').style.display = 'none'; }, 3000);
+      });
+    }
+  </script>
+</body>
+</html>
